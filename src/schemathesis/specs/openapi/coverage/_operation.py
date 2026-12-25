@@ -415,12 +415,9 @@ class CaseEmitter:
         initial_hashes: dict[ParameterLocation, int] | None = None,
     ) -> Case:
         extra: dict[str, Any] = {"method": method} if method is not None else {}
-        kwargs = data.kwargs
-        if "cookies" in kwargs:
-            # Cases built from the same template must not see cookies that hooks or overrides set on each other.
-            kwargs = {**kwargs, "cookies": dict(kwargs["cookies"])}
         return self.operation.Case(
-            **kwargs,
+            # Cases built from the same values must not see what hooks or overrides set on each other.
+            **deepclone(data.kwargs),
             **extra,
             _meta=self._meta(
                 generation=GenerationInfo(time=elapsed, mode=mode),
